@@ -19,7 +19,9 @@ def clean_data(df):
         "BALANCE AMT": "balance"
     })
 
-    df['date'] = pd.to_datetime(df['date'], errors='coerce')
+    # Bank statements use DD-MM-YYYY. Without dayfirst, pandas infers MM-DD-YYYY from the
+    # first row and turns every date after the 12th into NaT, which dropna() then removes.
+    df['date'] = pd.to_datetime(df['date'], errors='coerce', dayfirst=True)
 
     df = df[['date', 'description', 'amount', 'balance']]
     df = df.dropna(subset=['description', 'date'])
